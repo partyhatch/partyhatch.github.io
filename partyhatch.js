@@ -70,6 +70,9 @@ async function createCardElement(card, imageName, count, showCount = true, showC
     if ("supply" in card && card.supply) {
         resourceParts.push({ value: card.supply, image: "supply_zerg_nobg.png" });
     }
+    if (card.scoring === "full_house") {
+        resourceParts.push({ label: "Max Supply: ", value: 5, image: "mineral_nobg.png" });
+    }
 
     const resources = document.createElement("div");
     resources.className = "card-resources";
@@ -77,7 +80,9 @@ async function createCardElement(card, imageName, count, showCount = true, showC
     resources.style.top = "75%";
     resources.style.left = "50%";
     resources.style.transform = "translate(-50%, -50%)";
+    resources.style.width = "90%";
     resources.style.display = "flex";
+    resources.style.flexDirection = "column";
     resources.style.alignItems = "center";
     resources.style.gap = "10px";
     resources.style.fontSize = "1.15rem";
@@ -85,21 +90,29 @@ async function createCardElement(card, imageName, count, showCount = true, showC
     resources.style.color = "var(--text)";
     resources.style.pointerEvents = "none";
 
-    resourceParts.forEach(({ value, image }) => {
+    resourceParts.forEach(({ label, value, image }) => {
+        const row = document.createElement("div");
+        row.style.display = "flex";
+        row.style.alignItems = "center";
+        row.style.gap = "6px";
+
         const text = document.createElement("span");
-        text.textContent = value > 0 ? `+${value}` : value;
-        resources.appendChild(text);
+        text.textContent = ( label || "") + (value > 0 ? `+${value}` : value);
+        text.style.whiteSpace = "nowrap";
+        row.appendChild(text);
         const icon = document.createElement("img");
         icon.src = `${IMG_DIR}/${image}`;
         icon.alt = "";
         icon.style.width = "22px";
         icon.style.height = "22px";
         icon.style.display = "block";
-        resources.appendChild(icon);
+        row.appendChild(icon);
+
+        resources.appendChild(row);
     });
 
     // Render any remaining top-level fields not already shown (e.g. "trouble")
-    const shown = new Set(["name", "image", "img_name", "minerals", "gas", "stars", "trouble", "cost", "gasCost", "supply"]);
+    const shown = new Set(["name", "image", "img_name", "minerals", "gas", "stars", "trouble", "cost", "gasCost", "supply", "centerResource", "scoring"]);
     Object.keys(card).forEach((key) => {
         if (!shown.has(key)) {
             const stat = document.createElement("span");
@@ -218,7 +231,7 @@ async function loadDeck(deckFile) {
 
     const cardEntries = deck.cards || [];
     if (cardEntries.length === 0) {
-        grid.innerHTML = '<div class="empty">No cards in deck.</div>';
+        grid.innerHTML = '<div class="empty">No units in deck.</div>';
         return section;
     }
 
