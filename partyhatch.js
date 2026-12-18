@@ -622,10 +622,10 @@ function calculateScoringBonus(handCards) {
         bonus += scalingCount * scalingCount;
     }
 
-    // Full house: gain +5 minerals if hand is full (hand size == max supply).
-    const hasFullHouse = handCards.some(c => c.scoring === "full_house");
-    if (hasFullHouse && hand.length === supply) {
-        bonus += 5;
+    // Full house: gain +5 minerals for each "full_house" card if hand is full.
+    const fullHouseCount = handCards.filter(c => c.scoring === "full_house").length;
+    if (fullHouseCount > 0 && hand.length === supply) {
+        bonus += fullHouseCount * 5;
     }
 
     return bonus;
