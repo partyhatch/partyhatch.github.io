@@ -598,6 +598,26 @@ function sumHandResources() {
     return { minerals: totalMinerals, gas: totalGas };
 }
 
+// Scoring bonuses granted when a party ends successfully via endParty().
+// Each card in hand may declare "scoring": "scaling" or "scoring": "full_house".
+function calculateScoringBonus(handCards) {
+    let bonus = 0;
+
+    // Scaling: gain minerals equal to the number of "scaling" cards squared.
+    const scalingCount = handCards.filter(c => c.scoring === "scaling").length;
+    if (scalingCount > 0) {
+        bonus += scalingCount * scalingCount;
+    }
+
+    // Full house: gain +5 minerals if hand is full (hand size == max supply).
+    const hasFullHouse = handCards.some(c => c.scoring === "full_house");
+    if (hasFullHouse && hand.length === supply) {
+        bonus += 5;
+    }
+
+    return bonus;
+}
+
 function sumHandTrouble() {
     let total = 0;
     for (const card of hand) {
@@ -687,6 +707,11 @@ function endParty() {
     const resources = sumHandResources();
     minerals += resources.minerals;
     gas += resources.gas;
+
+    const scoringBonus = calculateScoringBonus(hand);
+    if (scoringBonus > 0) {
+        minerals += scoringBonus;
+    }
 
     endPartyShared()
 }
