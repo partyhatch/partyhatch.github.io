@@ -71,7 +71,8 @@ async function createCardElement(card, imageName, count, showCount = true, showC
         resourceParts.push({ value: card.supply, image: "supply_zerg_nobg.png" });
     }
     if (card.scoring === "full_house") {
-        resourceParts.push({ label: "Max Supply: ", value: 5, image: "mineral_nobg.png" });
+        const mineralValue = hand.length === supply ? 5 : 0;
+        resourceParts.push({ value: mineralValue, image: "mineral_nobg.png" });
     }
 
     const resources = document.createElement("div");
@@ -97,7 +98,7 @@ async function createCardElement(card, imageName, count, showCount = true, showC
         row.style.gap = "6px";
 
         const text = document.createElement("span");
-        text.textContent = ( label || "") + (value > 0 ? `+${value}` : value);
+        text.textContent = ( label || "") + (value >= 0 ? `+${value}` : value);
         text.style.whiteSpace = "nowrap";
         row.appendChild(text);
         const icon = document.createElement("img");
@@ -112,7 +113,7 @@ async function createCardElement(card, imageName, count, showCount = true, showC
     });
 
     // Render any remaining top-level fields not already shown (e.g. "trouble")
-    const shown = new Set(["name", "image", "img_name", "minerals", "gas", "stars", "trouble", "cost", "gasCost", "supply", "centerResource", "scoring"]);
+    const shown = new Set(["name", "image", "img_name", "minerals", "gas", "stars", "trouble", "cost", "gasCost", "supply", "centerResource", "scoring", "full_house"]);
     Object.keys(card).forEach((key) => {
         if (!shown.has(key)) {
             const stat = document.createElement("span");
@@ -170,6 +171,24 @@ async function createCardElement(card, imageName, count, showCount = true, showC
             troubleIcon.style.zIndex = "2";
             cardEl.appendChild(troubleIcon);
         }
+    }
+
+    // Full house scoring icon: shown in the bottom-left area alongside
+    // stars and trouble icons.
+    if (card.scoring === "full_house") {
+        const fullHouseLoc = await getLoc("full_house");
+        const iconOffset = 10 + (stars * 24) + (Math.abs(trouble) * 24);
+        const supplyIcon = document.createElement("img");
+        supplyIcon.src = `${IMG_DIR}/supply_zerg_nobg.png`;
+        supplyIcon.alt = "";
+        supplyIcon.title = fullHouseLoc;
+        supplyIcon.style.position = "absolute";
+        supplyIcon.style.bottom = "10px";
+        supplyIcon.style.left = `${iconOffset}px`;
+        supplyIcon.style.width = "22px";
+        supplyIcon.style.height = "22px";
+        supplyIcon.style.zIndex = "2";
+        cardEl.appendChild(supplyIcon);
     }
 
     // Cost badge: shown in the top-right corner when the card JSON defines a
