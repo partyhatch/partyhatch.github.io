@@ -32,7 +32,7 @@ function resolveImage(card) {
     return card.image || card.img_name || card.name;
 }
 
-async function createCardElement(card, imageName, count, showCount = true, showCost = true) {
+async function createCardElement(card, imageName, count, showCount = true, showCost = true, scalingCount = 1) {
     const cardEl = document.createElement("div");
     cardEl.className = "card";
     if (card.trouble > 0) {
@@ -189,6 +189,29 @@ async function createCardElement(card, imageName, count, showCount = true, showC
         supplyIcon.style.height = "22px";
         supplyIcon.style.zIndex = "2";
         cardEl.appendChild(supplyIcon);
+    }
+
+    // Scaling scoring icons: shown in the bottom-left area alongside stars,
+    // trouble and full_house icons. One icon per scaling card in hand,
+    // minimum 1.
+    if (card.scoring === "scaling") {
+        const scalingLoc = await getLoc("scaling");
+        const iconCount = Math.max(scalingCount || 1, 1);
+        let leftOffset = 10 + (stars * 24) + (Math.abs(trouble) * 24);
+        if (card.scoring === "full_house") leftOffset += 24;
+        for (let i = 0; i < iconCount; i++) {
+            const interceptor = document.createElement("img");
+            interceptor.src = `${IMG_DIR}/interceptor.png`;
+            interceptor.alt = "";
+            interceptor.title = scalingLoc;
+            interceptor.style.position = "absolute";
+            interceptor.style.bottom = "10px";
+            interceptor.style.left = `${leftOffset + i * 24}px`;
+            interceptor.style.width = "22px";
+            interceptor.style.height = "22px";
+            interceptor.style.zIndex = "2";
+            cardEl.appendChild(interceptor);
+        }
     }
 
     // Cost badge: shown in the top-right corner when the card JSON defines a
@@ -589,7 +612,8 @@ async function renderHand() {
     for (let i = 0; i < hand.length; i++) {
         const card = hand[i];
         const imageName = resolveImage(card);
-        const cardEl = await createCardElement(card, imageName, 1, false, false);
+        const scalingCount = hand.filter(c => c.scoring === "scaling").length;
+        const cardEl = await createCardElement(card, imageName, 1, false, false, scalingCount);
         cardEl.style.width = "220px";
         cardEl.style.aspectRatio = "3 / 4.5";
         cardEl.style.flex = "0 0 auto";
