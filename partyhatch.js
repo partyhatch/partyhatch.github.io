@@ -218,6 +218,7 @@ async function createCardElement(card, imageName, count, showCount = true, showC
     // "cost", with a mineral icon to its left.
     if ("cost" in card && showCost) {
         const costBadge = document.createElement("div");
+        costBadge.className = "cost-badge";
         costBadge.style.position = "absolute";
         costBadge.style.top = "10px";
         costBadge.style.right = "10px";
@@ -440,7 +441,7 @@ async function startGame(deckFile) {
     updateControls();
 
     const handContainer = document.getElementById("hand-container");
-    if (handContainer) handContainer.style.display = "flex";
+    if (handContainer) handContainer.style.display = "grid";
 
     const elRound = document.getElementById("stat-round");
     if (elRound) elRound.style.display = "block";
@@ -614,9 +615,6 @@ async function renderHand() {
         const imageName = resolveImage(card);
         const scalingCount = hand.filter(c => c.scoring === "scaling").length;
         const cardEl = await createCardElement(card, imageName, 1, false, false, scalingCount);
-        cardEl.style.width = "220px";
-        cardEl.style.aspectRatio = "3 / 4.5";
-        cardEl.style.flex = "0 0 auto";
         container.appendChild(cardEl);
     }
 }
@@ -730,8 +728,6 @@ async function renderShop() {
         let cardEl = container.querySelector(`[data-card="${cardName}"]`);
         if (!cardEl) {
             cardEl = await createCardElement(card, card.image, count, true, true);
-            cardEl.style.width = "220px";
-            cardEl.style.aspectRatio = "3 / 4.5";
             cardEl.dataset.card = cardName;
             container.appendChild(cardEl);
         }
@@ -795,7 +791,7 @@ async function endPartyShared() {
     } else {
         roundNum = 2;
         const shopContainer = document.getElementById("shop-container");
-        if (shopContainer) shopContainer.style.display = "flex";
+        if (shopContainer) shopContainer.style.display = "grid";
         renderRound();
         await renderShop();
         updateControls();
@@ -815,7 +811,7 @@ async function startParty() {
     updateControls();
 
     const handContainer = document.getElementById("hand-container");
-    if (handContainer) handContainer.style.display = "flex";
+    if (handContainer) handContainer.style.display = "grid";
     
     const shopContainer = document.getElementById("shop-container");
     if (shopContainer) shopContainer.style.display = "none";
